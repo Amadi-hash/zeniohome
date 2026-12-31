@@ -13,8 +13,17 @@
 
 <div class="utility">
   <div class="container">
-    <span>Shipping to: Worldwide · USD ($)</span>
-    <span><a href="#contact">About</a> &nbsp;·&nbsp; <a href="#contact">Contact</a> &nbsp;·&nbsp; <a href="#contact">Trade programme</a></span>
+    <span><span data-i18n="ship_to">Shipping to: Worldwide</span> ·
+      <label class="u-label" for="currency-sel" data-i18n="currency">Currency</label>
+      <select id="currency-sel" class="u-select" aria-label="Currency">
+        <option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option>
+      </select> ·
+      <label class="u-label" for="lang-sel" data-i18n="language">Language</label>
+      <select id="lang-sel" class="u-select" aria-label="Language">
+        <option value="en">EN</option><option value="it">IT</option><option value="de">DE</option><option value="fr">FR</option><option value="es">ES</option>
+      </select>
+    </span>
+    <span><a href="#trade" data-i18n="trade">Trade programme</a> &nbsp;·&nbsp; <a href="#track" data-i18n="track">Track order</a> &nbsp;·&nbsp; <a href="#contact" data-i18n="contact">Contact</a></span>
   </div>
 </div>
 
@@ -22,17 +31,19 @@
   <div class="container nav">
     <a class="brand" href="#home">ZENIO<span>HOME</span><small>ZENIOHOME.COM · LIGHTING · FURNITURE · ART</small></a>
     <nav aria-label="Main">
-      <a href="#home">Home</a>
-      <a href="#shop">Shop</a>
-      <a href="#cart">Cart</a>
-      <a href="#contact">Contact</a>
+      <a href="#home" data-i18n="home">Home</a>
+      <a href="#shop" data-i18n="shop">Shop</a>
+      <a href="#wishlist" data-i18n="wishlist">Wishlist</a>
+      <a href="#journal" data-i18n="journal">Journal</a>
+      <a href="#contact" data-i18n="contact">Contact</a>
     </nav>
     <div class="nav-actions">
-      <form class="searchbox" id="top-search" onsubmit="event.preventDefault();location.hash='#shop';document.getElementById('q').value=this.querySelector('input').value;document.getElementById('q').dispatchEvent(new Event('input'));">
+      <form class="searchbox" id="top-search">
         <input type="search" placeholder="Search pieces, makers…" aria-label="Search catalogue">
-        <button type="submit">Search</button>
+        <button type="submit" data-i18n="search">Search</button>
       </form>
-      <a class="cart-btn" href="#cart">Cart<span class="count cart-count">0</span></a>
+      <a class="cart-btn" href="#account" id="account-btn" data-i18n="account">Account</a>
+      <a class="cart-btn" href="#cart"><span data-i18n="cart">Cart</span><span class="count cart-count">0</span></a>
     </div>
   </div>
 </header>
@@ -48,42 +59,62 @@
         <h1>The world of fine Italian craft &amp; design, <em>curated under one roof.</em></h1>
         <p>Zenio Home brings together made-to-order pieces from specialist makers, restored vintage classics and original art. Every piece is reviewed by our team before it is listed.</p>
         <div class="hero-cta">
-          <a class="btn solid-light" href="#shop">Discover more</a>
-          <a class="btn light" href="#contact">Talk to our team</a>
+          <a class="btn solid-light" href="#shop" data-i18n="discover">Discover more</a>
+          <a class="btn light" href="#contact" data-i18n="talk">Talk to our team</a>
         </div>
         <div class="hero-stats">
-          <div><strong>3</strong>collections — Lighting · Furniture · Art</div>
-          <div><strong>Made to order</strong>finishes &amp; fabrics on request</div>
-          <div><strong>Worldwide</strong>white-glove delivery options</div>
+          <div><strong id="stat-count">460+</strong><span data-i18n="stat_pieces">pieces in the catalogue</span></div>
+          <div><strong>Made to order</strong><span data-i18n="stat_mto">finishes &amp; fabrics on request</span></div>
+          <div><strong>Worldwide</strong><span data-i18n="stat_ww">white-glove delivery options</span></div>
         </div>
       </div>
     </div>
 
     <div class="services">
       <div class="container">
-        <div class="service"><span class="s-glyph">✦</span><h4>Worldwide shipping</h4><p>Insured delivery to 50+ countries, white-glove on request.</p></div>
-        <div class="service"><span class="s-glyph">❖</span><h4>Made to order</h4><p>Finishes, fabrics and dimensions tailored by specialist makers.</p></div>
-        <div class="service"><span class="s-glyph">◎</span><h4>Reviewed by experts</h4><p>Every vintage and one-of-one piece is checked before listing.</p></div>
-        <div class="service"><span class="s-glyph">✧</span><h4>14-day returns</h4><p>Change of mind? Return eligible pieces within 14 days.</p></div>
+        <div class="service"><span class="s-glyph">✦</span><h4 data-i18n="svc_ship">Worldwide shipping</h4><p data-i18n="svc_ship_p">Insured delivery to 50+ countries, white-glove on request.</p></div>
+        <div class="service"><span class="s-glyph">❖</span><h4 data-i18n="svc_mto">Made to order</h4><p data-i18n="svc_mto_p">Finishes, fabrics and dimensions tailored by specialist makers.</p></div>
+        <div class="service"><span class="s-glyph">◎</span><h4 data-i18n="svc_rev">Reviewed by experts</h4><p data-i18n="svc_rev_p">Every vintage and one-of-one piece is checked before listing.</p></div>
+        <div class="service"><span class="s-glyph">✧</span><h4 data-i18n="svc_ret">14-day returns</h4><p data-i18n="svc_ret_p">Change of mind? Return eligible pieces within 14 days.</p></div>
       </div>
     </div>
 
     <section>
       <div class="container">
         <div class="section-head">
-          <div><span class="eyebrow">Collections</span><h2>Shop by collection</h2><p>Three departments, one standard: pieces we would place in our own homes and projects.</p></div>
+          <div><span class="eyebrow" data-i18n="collections">Collections</span><h2 data-i18n="shop_by_coll">Shop by collection</h2><p>Three departments, one standard: pieces we would place in our own homes and projects.</p></div>
         </div>
         <div class="dept-grid" id="dept-grid"></div>
+        <div class="collection-chips" id="collection-chips" aria-label="Curated collections"></div>
       </div>
     </section>
 
     <section style="padding-top:0">
       <div class="container">
         <div class="section-head">
-          <div><span class="eyebrow">New arrivals &amp; editor’s edit</span><h2>Featured pieces</h2><p>A rotating edit from across the catalogue.</p></div>
+          <div><span class="eyebrow" data-i18n="edit">New arrivals &amp; editor’s edit</span><h2 data-i18n="featured">Featured pieces</h2><p>A rotating edit from across the catalogue.</p></div>
           <a class="link" href="#shop">View all pieces →</a>
         </div>
         <div class="grid" id="featured-grid"></div>
+      </div>
+    </section>
+
+    <section style="padding-top:0" id="recommended-section" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow" data-i18n="foryou">For you</span><h2 data-i18n="recommended">Recommended for you</h2><p data-i18n="recommended_p">Based on the pieces you have saved and viewed.</p></div>
+        </div>
+        <div class="grid" id="recommended-grid"></div>
+      </div>
+    </section>
+
+    <section style="padding-top:0" id="sale-section" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow" data-i18n="sale_eyebrow">Private sale</span><h2 data-i18n="sale">On sale now</h2><p>Reduced pieces from across the catalogue, while they last.</p></div>
+          <a class="link" href="#shop" id="sale-link">Shop the sale →</a>
+        </div>
+        <div class="grid" id="sale-grid"></div>
       </div>
     </section>
 
@@ -94,7 +125,7 @@
           <h2>Craftsmanship, <em>chosen slowly.</em></h2>
           <p>Lighting, furniture and art made by hand, restored with care, or selected one piece at a time. We favour makers who work in small batches and materials that age gracefully — Murano glass, bronze, alabaster, solid timber, stone.</p>
           <p>When a piece is made to order, our team confirms finishes, dimensions and lead times directly before you commit. When it is one of one, we confirm availability first — nothing is charged until everything is agreed.</p>
-          <a class="btn light" href="#contact" style="margin-top:10px">Our story &amp; services</a>
+          <a class="btn light" href="#trade" style="margin-top:10px">Trade &amp; design services</a>
         </div>
         <div class="story-img">
           <span class="tile-fallback" aria-hidden="true">❖</span>
@@ -120,39 +151,76 @@
     <section>
       <div class="container">
         <div class="section-head">
-          <div><span class="eyebrow">Shop</span><h2>The catalogue</h2><p>Lighting, Furniture and Art. Use the filters to narrow by department, era and budget.</p></div>
+          <div><span class="eyebrow">Shop</span><h2 data-i18n="catalogue">The catalogue</h2><p>Lighting, Furniture and Art. Use the filters to narrow by department, era, material, maker and budget.</p></div>
         </div>
         <div class="layout">
           <aside class="filters" aria-label="Filters">
             <span class="eyebrow">Refine</span>
             <h3>Refine</h3>
-            <label for="q">Search</label>
+            <label for="q" data-i18n="search">Search</label>
             <input type="search" id="q" placeholder="Title, maker, material…">
-            <label for="f-dept">Department</label>
+            <label for="f-dept" data-i18n="department">Department</label>
             <select id="f-dept">
               <option value="All">All departments</option>
               <option>Lighting</option><option>Furniture</option><option>Art</option>
             </select>
-            <label for="f-sub">Subcategory</label>
+            <label for="f-sub" data-i18n="subcategory">Subcategory</label>
             <select id="f-sub"><option value="All">All subcategories</option></select>
-            <label for="f-era">Era</label>
+            <label for="f-era" data-i18n="era">Era</label>
             <select id="f-era"><option value="All">All eras</option></select>
-            <label for="f-max">Max price (USD)</label>
+            <label for="f-condition" data-i18n="condition">Condition</label>
+            <select id="f-condition"><option value="All">All conditions</option></select>
+            <label for="f-material" data-i18n="material">Material</label>
+            <select id="f-material"><option value="All">All materials</option></select>
+            <label for="f-maker" data-i18n="maker">Maker</label>
+            <select id="f-maker"><option value="All">All makers</option></select>
+            <label for="f-lead" data-i18n="leadtime">Lead time</label>
+            <select id="f-lead">
+              <option value="All">Any lead time</option>
+              <option value="ready">Ready to ship</option>
+              <option value="w1-2">1–2 weeks</option>
+              <option value="w3-4">3–4 weeks</option>
+              <option value="w5-8">5–8 weeks</option>
+              <option value="w8p">8+ weeks</option>
+              <option value="confirm">Confirm availability</option>
+            </select>
+            <label for="f-min" data-i18n="minprice">Min price (USD)</label>
+            <input type="number" id="f-min" placeholder="e.g. 500" min="0">
+            <label for="f-max" data-i18n="maxprice">Max price (USD)</label>
             <input type="number" id="f-max" placeholder="e.g. 5000" min="0">
+            <div class="price-chips" id="price-chips">
+              <button type="button" data-min="0" data-max="1000">Under $1k</button>
+              <button type="button" data-min="1000" data-max="5000">$1–5k</button>
+              <button type="button" data-min="5000" data-max="10000">$5–10k</button>
+              <button type="button" data-min="10000" data-max="0">$10k+</button>
+            </div>
             <label class="checkrow"><input type="checkbox" id="f-ready"> Ready to ship only</label>
+            <label class="checkrow"><input type="checkbox" id="f-custom"> Customizable / made to order</label>
+            <label class="checkrow"><input type="checkbox" id="f-one"> One of one</label>
+            <label class="checkrow"><input type="checkbox" id="f-sale"> On sale</label>
             <button class="btn dark" id="clear-filters" style="width:100%;margin-top:14px" type="button">Clear filters</button>
+            <button class="btn alt" id="save-search" style="width:100%;margin-top:10px" type="button">Follow this search</button>
+            <p class="filter-note">Followed searches appear in your account; we alert you to new matching pieces.</p>
           </aside>
           <div>
             <div class="toolbar">
               <span class="result-count" id="result-count"></span>
               <span style="margin-left:auto"></span>
-              <label for="f-sort">Sort</label>
+              <button class="btn alt small-btn" id="img-search-btn" type="button">Search by image</button>
+              <label for="f-sort" data-i18n="sort">Sort</label>
               <select id="f-sort">
                 <option value="featured">Featured</option>
+                <option value="new">New arrivals</option>
+                <option value="lead">Fastest lead time</option>
                 <option value="price-asc">Price: low to high</option>
                 <option value="price-desc">Price: high to low</option>
                 <option value="title">Title A–Z</option>
               </select>
+            </div>
+            <div class="img-search-panel" id="img-search-panel" hidden>
+              <p>Upload a photo of a piece you love. We analyse its dominant colours and materials, then match the catalogue.</p>
+              <input type="file" id="img-file" accept="image/*">
+              <span id="img-search-note" class="filter-note"></span>
             </div>
             <div class="grid" id="grid"></div>
           </div>
@@ -170,16 +238,16 @@
   <div id="view-cart" style="display:none">
     <section>
       <div class="container">
-        <div class="section-head"><div><h2>Your cart</h2><p>Shipping is confirmed per piece at order review — many pieces ship separately from their makers.</p></div></div>
+        <div class="section-head"><div><h2 data-i18n="yourcart">Your cart</h2><p>Shipping is estimated by destination at checkout — many pieces ship separately from their makers.</p></div></div>
         <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:start" class="cart-layout">
           <div id="cart-wrap"></div>
           <div class="summary" id="summary-box">
             <h3 style="margin:0 0 10px;font-weight:normal;font-size:20px">Order summary</h3>
             <div class="row"><span>Subtotal</span><span id="sum-subtotal">$0</span></div>
-            <div class="row"><span>Shipping</span><span id="sum-shipping">Confirmed at order review</span></div>
-            <div class="row total"><span>Total due after review</span><span id="sum-total">$0</span></div>
-            <a class="btn dark" href="#checkout" style="display:block;text-align:center;margin-top:16px">Proceed to order request</a>
-            <p style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;color:var(--muted);margin:12px 0 0">No payment is taken on this page. We confirm availability and shipping first, then send a secure payment link.</p>
+            <div class="row"><span>Shipping</span><span id="sum-shipping">Calculated at checkout</span></div>
+            <div class="row total"><span>Estimated total</span><span id="sum-total">$0</span></div>
+            <a class="btn dark" href="#checkout" style="display:block;text-align:center;margin-top:16px">Proceed to checkout</a>
+            <p style="font-family:var(--sans);font-size:12.5px;color:var(--muted);margin:12px 0 0">We confirm availability and final shipping before taking payment, then send a secure payment link.</p>
           </div>
         </div>
       </div>
@@ -189,24 +257,49 @@
   <!-- CHECKOUT -->
   <div id="view-checkout" style="display:none">
     <section>
-      <div class="container" style="max-width:820px">
-        <div class="section-head"><div><h2>Order request</h2><p>Tell us where to deliver. We will confirm availability, shipping and the final total, then send a secure payment link.</p></div></div>
-        <form class="order" id="order-form">
-          <div class="two">
-            <div><label for="o-name">Full name *</label><input id="o-name" name="name" required autocomplete="name"></div>
-            <div><label for="o-email">Email *</label><input id="o-email" name="email" type="email" required autocomplete="email"></div>
+      <div class="container" style="max-width:980px">
+        <div class="section-head"><div><h2>Checkout</h2><p>Tell us where to deliver and how you would like it shipped. We confirm availability and the final total, then send a secure payment link — nothing is charged yet.</p></div></div>
+        <div class="checkout-grid">
+          <form class="order" id="order-form">
+            <div class="two">
+              <div><label for="o-name">Full name *</label><input id="o-name" name="name" required autocomplete="name"></div>
+              <div><label for="o-email">Email *</label><input id="o-email" name="email" type="email" required autocomplete="email"></div>
+            </div>
+            <div class="two">
+              <div><label for="o-country">Delivery country *</label>
+                <select id="o-country" name="country" required>
+                  <option value="">Select country…</option>
+                </select></div>
+              <div><label for="o-addressbook">Saved address</label>
+                <select id="o-addressbook"><option value="">Choose a saved address…</option></select></div>
+            </div>
+            <div><label for="o-address">Delivery address *</label><input id="o-address" name="address" required autocomplete="street-address" placeholder="Street, city, postcode"></div>
+            <fieldset class="ship-options">
+              <legend>Shipping method</legend>
+              <label class="ship-opt"><input type="radio" name="shipmethod" value="parcel" checked> <span><strong>Parcel delivery</strong> — insured courier for smaller pieces. <span class="ship-price" id="price-parcel"></span></span></label>
+              <label class="ship-opt"><input type="radio" name="shipmethod" value="freight"> <span><strong>Freight delivery</strong> — for furniture and large art. <span class="ship-price" id="price-freight"></span></span></label>
+              <label class="ship-opt"><input type="radio" name="shipmethod" value="whiteglove"> <span><strong>White-glove</strong> — two-person delivery, room of choice, packaging removed. <span class="ship-price" id="price-whiteglove"></span></span></label>
+            </fieldset>
+            <label class="checkrow" style="margin-top:0"><input type="checkbox" id="o-protection"> Add Zenio Protection Plan — accidental damage cover for 3 years (from 4% of subtotal)</label>
+            <div><label for="o-notes">Notes for our team (optional)</label><textarea id="o-notes" name="notes" rows="3" placeholder="Access notes, target delivery date, customization requests…"></textarea></div>
+            <div class="pay-box" id="pay-box">
+              <strong>Secure payment</strong>
+              <p id="pay-note">After you send this request we confirm availability and shipping, then email you a secure payment link (Visa, Mastercard, Amex, PayPal, Apple Pay). Nothing is charged today.</p>
+              <a class="btn alt" id="pay-link-btn" href="#contact" hidden>Pay securely now</a>
+            </div>
+            <button class="btn dark" type="submit" style="padding:15px">Send order request — no payment taken yet</button>
+          </form>
+          <div class="summary" id="checkout-summary">
+            <h3>Summary</h3>
+            <div id="co-items"></div>
+            <div class="row"><span>Subtotal</span><span id="co-subtotal">$0</span></div>
+            <div class="row"><span>Shipping (est.)</span><span id="co-shipping">—</span></div>
+            <div class="row"><span>Protection plan</span><span id="co-protection">$0</span></div>
+            <div class="row"><span>Duties &amp; taxes (est.)</span><span id="co-tax">—</span></div>
+            <div class="row total"><span>Estimated total</span><span id="co-total">$0</span></div>
+            <p class="fine-note">Estimates are indicative. Final landed cost is confirmed before payment; EU/UK duties are prepaid where applicable.</p>
           </div>
-          <div><label for="o-country">Delivery country *</label>
-            <select id="o-country" name="country" required>
-              <option value="">Select country…</option>
-              <option>United States</option><option>United Kingdom</option><option>United Arab Emirates</option>
-              <option>France</option><option>Germany</option><option>Italy</option><option>Canada</option>
-              <option>Australia</option><option>Other</option>
-            </select></div>
-          <div><label for="o-address">Delivery address *</label><input id="o-address" name="address" required autocomplete="street-address" placeholder="Street, city, postcode"></div>
-          <div><label for="o-notes">Notes for our team (optional)</label><textarea id="o-notes" name="notes" rows="3" placeholder="Access notes, fabric/finish preferences, target delivery date…"></textarea></div>
-          <button class="btn dark" type="submit" style="padding:15px">Send order request — no payment taken yet</button>
-        </form>
+        </div>
       </div>
     </section>
   </div>
@@ -216,18 +309,170 @@
     <section><div class="container" style="max-width:760px" id="confirmation-inner"></div></section>
   </div>
 
+  <!-- WISHLIST -->
+  <div id="view-wishlist" style="display:none">
+    <section>
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Saved</span><h2 data-i18n="wishlist">Wishlist</h2><p>Your saved pieces and lists. Tap the heart on any piece to save it here.</p></div></div>
+        <div class="toolbar">
+          <label for="list-sel">List</label>
+          <select id="list-sel"></select>
+          <button class="btn alt small-btn" id="new-list-btn" type="button">New list</button>
+          <span class="result-count" id="wishlist-count"></span>
+        </div>
+        <div class="grid" id="wishlist-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div id="view-account" style="display:none">
+    <section><div class="container" style="max-width:920px" id="account-inner"></div></section>
+  </div>
+
+  <!-- TRACK ORDER -->
+  <div id="view-track" style="display:none">
+    <section>
+      <div class="container" style="max-width:760px">
+        <div class="section-head"><div><span class="eyebrow">Orders</span><h2>Track your order</h2><p>Enter the order reference from your confirmation email and the email used to order.</p></div></div>
+        <form class="order" id="track-form">
+          <div class="two">
+            <div><label for="t-ref">Order reference *</label><input id="t-ref" required placeholder="ZH-…"></div>
+            <div><label for="t-email">Email *</label><input id="t-email" type="email" required></div>
+          </div>
+          <button class="btn dark" type="submit">Track order</button>
+        </form>
+        <div id="track-result" style="margin-top:26px"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TRADE -->
+  <div id="view-trade" style="display:none">
+    <section>
+      <div class="container" style="max-width:980px">
+        <div class="section-head"><div><span class="eyebrow">Trade programme</span><h2>For designers, architects &amp; developers</h2><p>Trade pricing on eligible pieces, project quotations, samples and swatches, bespoke commissions, consolidated shipping and installation support.</p></div></div>
+        <div class="dept-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:36px">
+          <div class="dept-card"><div class="glyph">✦</div><h3>Trade pricing</h3><p>Preferential pricing for verified trade accounts on furniture and lighting.</p></div>
+          <div class="dept-card"><div class="glyph">❖</div><h3>Project quotations</h3><p>Multi-piece quotations with lead-time planning and phased delivery.</p></div>
+          <div class="dept-card"><div class="glyph">◎</div><h3>Samples &amp; swatches</h3><p>Finish samples and fabric swatches for specification — ask our team.</p></div>
+          <div class="dept-card"><div class="glyph">✧</div><h3>Design advisory</h3><p>A dedicated contact for sourcing, customization and installation coordination.</p></div>
+        </div>
+        <h3 style="font-weight:normal;font-size:26px">Apply for a trade account</h3>
+        <form class="order" id="trade-form">
+          <div class="two">
+            <div><label for="tr-name">Full name *</label><input id="tr-name" required autocomplete="name"></div>
+            <div><label for="tr-email">Work email *</label><input id="tr-email" type="email" required autocomplete="email"></div>
+          </div>
+          <div class="two">
+            <div><label for="tr-company">Company *</label><input id="tr-company" required></div>
+            <div><label for="tr-type">You are a…</label>
+              <select id="tr-type"><option>Interior designer</option><option>Architect</option><option>Developer</option><option>Hospitality / retail</option><option>Other</option></select></div>
+          </div>
+          <div><label for="tr-notes">Tell us about your projects</label><textarea id="tr-notes" rows="3" placeholder="Typical project size, departments you source, timelines…"></textarea></div>
+          <button class="btn dark" type="submit">Submit trade application</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- JOURNAL -->
+  <div id="view-journal" style="display:none">
+    <section>
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Journal</span><h2>Stories from the workshop</h2><p>Notes on materials, makers and the pieces we live with.</p></div></div>
+        <div id="journal-inner"></div>
+      </div>
+    </section>
+  </div>
+
   <!-- CONTACT -->
   <div id="view-contact" style="display:none">
     <section>
-      <div class="container" style="max-width:820px">
+      <div class="container" style="max-width:860px">
         <div class="section-head"><div><h2>Contact Zenio Home</h2><p>Questions about a piece, a finish, or a project? Write to us — a person replies, not a bot.</p></div></div>
-        <div class="dept-grid" style="grid-template-columns:1fr 1fr">
+        <div class="dept-grid" style="grid-template-columns:1fr 1fr;margin-bottom:32px">
           <div class="dept-card"><h3>General enquiries</h3><p>orders@zeniohome.com<br>Mon–Fri, 9:00–18:00 (GMT)</p></div>
           <div class="dept-card"><h3>Trade &amp; projects</h3><p>trade@zeniohome.com<br>Project sourcing, samples and bulk quotations for designers and developers.</p></div>
         </div>
+        <form class="order" id="contact-form">
+          <div class="two">
+            <div><label for="c-name">Full name *</label><input id="c-name" required autocomplete="name"></div>
+            <div><label for="c-email">Email *</label><input id="c-email" type="email" required autocomplete="email"></div>
+          </div>
+          <div><label for="c-subject">Subject</label>
+            <select id="c-subject"><option>Question about a piece</option><option>Order enquiry</option><option>Customization / bespoke</option><option>Delivery &amp; returns</option><option>Trade</option><option>Other</option></select></div>
+          <div><label for="c-message">Message *</label><textarea id="c-message" rows="5" required placeholder="Piece reference, dimensions, finishes, delivery questions…"></textarea></div>
+          <button class="btn dark" type="submit">Send message</button>
+        </form>
         <div class="notice" style="margin-top:20px">This is a local-first development build of zeniohome.com with a sample catalogue. Live sourcing agreements (licensed feeds and/or direct producer terms) will replace the sample data before public launch.</div>
       </div>
     </section>
+  </div>
+
+  <!-- RETURNS -->
+  <div id="view-returns" style="display:none">
+    <section>
+      <div class="container" style="max-width:820px">
+        <div class="section-head"><div><span class="eyebrow">Your order</span><h2>Delivery &amp; returns</h2><p>Eligible pieces may be returned within 14 days of delivery. Made-to-order and customized pieces are excluded unless faulty.</p></div></div>
+        <div class="spec"><dl>
+          <dt>Shipping</dt><dd>Insured worldwide delivery. Parcel, freight and white-glove options are estimated at checkout and confirmed before payment.</dd>
+          <dt>Lead times</dt><dd>Ready-to-ship pieces leave within a few business days; made-to-order pieces follow the lead time shown on the product page.</dd>
+          <dt>Returns window</dt><dd>14 days from delivery for eligible pieces, in original condition.</dd>
+          <dt>Return shipping</dt><dd>Organized by our team after approval; costs depend on the piece and destination and are confirmed upfront.</dd>
+          <dt>Refunds</dt><dd>Issued to the original payment method within 5 business days of us receiving and checking the piece.</dd>
+        </dl></div>
+        <h3 style="font-weight:normal;font-size:24px;margin-top:36px">Start a return</h3>
+        <form class="order" id="return-form">
+          <div class="two">
+            <div><label for="r-ref">Order reference *</label><input id="r-ref" required placeholder="ZH-…"></div>
+            <div><label for="r-email">Email *</label><input id="r-email" type="email" required></div>
+          </div>
+          <div><label for="r-reason">Reason</label>
+            <select id="r-reason"><option>Changed my mind</option><option>Piece arrived damaged</option><option>Not as described</option><option>Wrong item</option><option>Other</option></select></div>
+          <div><label for="r-notes">Notes</label><textarea id="r-notes" rows="3"></textarea></div>
+          <button class="btn dark" type="submit">Request return</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- DELIVERY (alias content) -->
+  <div id="view-delivery" style="display:none">
+    <section><div class="container" style="max-width:820px">
+      <div class="section-head"><div><span class="eyebrow">Your order</span><h2>Delivery information</h2></div></div>
+      <div class="spec"><dl>
+        <dt>Methods</dt><dd>Parcel courier for smaller pieces; freight for furniture and large art; white-glove (two-person, room of choice, packaging removed) on request.</dd>
+        <dt>Insurance</dt><dd>Every shipment is insured to full value in transit.</dd>
+        <dt>Duties &amp; taxes</dt><dd>EU and UK duties are prepaid where applicable. For other destinations, import duties and local taxes are estimated at checkout and confirmed before payment.</dd>
+        <dt>Tracking</dt><dd>You receive tracking as soon as your piece leaves our partners. Use <a class="link" href="#track">Track order</a> with your reference and email.</dd>
+      </dl></div>
+    </div></section>
+  </div>
+
+  <!-- PRIVACY -->
+  <div id="view-privacy" style="display:none">
+    <section><div class="container" style="max-width:820px">
+      <div class="section-head"><div><span class="eyebrow">Legal</span><h2>Privacy policy</h2></div></div>
+      <div class="prose">
+        <p>Zenio Home respects your privacy. We collect only the information needed to process orders and enquiries: contact details, delivery address, order contents and any preferences you share with us.</p>
+        <p>On this website, your cart, wishlist, account details and order history are stored in your browser (local storage) so the shop works without tracking. If you send an order request, contact message, trade application or return request, that information is used solely to respond to you and fulfil your order.</p>
+        <p>We never sell personal data. Payment details are handled by our payment provider; we do not store card numbers. You may request access to, correction of, or deletion of your data at any time by writing to orders@zeniohome.com.</p>
+        <p>Analytics on this site run only with your consent (see the cookie banner). Essential storage cannot be switched off without breaking the cart and checkout.</p>
+      </div>
+    </div></section>
+  </div>
+
+  <!-- TERMS -->
+  <div id="view-terms" style="display:none">
+    <section><div class="container" style="max-width:820px">
+      <div class="section-head"><div><span class="eyebrow">Legal</span><h2>Terms of sale</h2></div></div>
+      <div class="prose">
+        <p>Placing an order request on zeniohome.com is an offer to buy. We confirm availability, final landed price and shipping for each piece before taking payment; a contract forms when we send your payment confirmation.</p>
+        <p>Prices are shown in USD unless you select another display currency. Made-to-order pieces are produced to the finishes and dimensions confirmed with you; lead times are estimates in good faith. One-of-one and vintage pieces are subject to prior sale until confirmed.</p>
+        <p>Eligible pieces may be returned within 14 days of delivery under our delivery &amp; returns policy. Made-to-order and customized pieces are excluded unless faulty. Nothing in these terms affects your statutory rights.</p>
+      </div>
+    </div></section>
   </div>
 </main>
 
@@ -250,17 +495,23 @@
     <div class="cols">
       <div>
         <h4>ZENIO HOME</h4>
-        <p style="font-family:Helvetica,Arial,sans-serif;font-size:13.5px;max-width:340px">Fine lighting, furniture and art, curated from specialist makers and vetted dealers. One catalogue, one standard of review.</p>
+        <p style="font-family:var(--sans);font-size:13.5px;max-width:340px">Fine lighting, furniture and art, curated from specialist makers and vetted dealers. One catalogue, one standard of review.</p>
       </div>
-      <div><h4>Shop</h4><a href="#shop">All pieces</a><a href="#shop">Lighting</a><a href="#shop">Furniture</a><a href="#shop">Art</a></div>
-      <div><h4>Your order</h4><a href="#cart">Cart</a><a href="#checkout">Order request</a><a href="#contact">Contact</a></div>
-      <div><h4>Company</h4><a href="#contact">Trade &amp; projects</a><a href="#contact">Delivery &amp; returns</a><a href="#contact">Privacy</a></div>
+      <div><h4>Shop</h4><a href="#shop">All pieces</a><a href="#shop" data-dept-link="Lighting">Lighting</a><a href="#shop" data-dept-link="Furniture">Furniture</a><a href="#shop" data-dept-link="Art">Art</a><a href="#wishlist">Wishlist</a></div>
+      <div><h4>Your order</h4><a href="#cart">Cart</a><a href="#checkout">Checkout</a><a href="#track">Track order</a><a href="#account">Account</a><a href="#returns">Delivery &amp; returns</a></div>
+      <div><h4>Company</h4><a href="#trade">Trade programme</a><a href="#journal">Journal</a><a href="#contact">Contact</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div>
     </div>
     <div class="fine">© 2026 Zenio Home · zeniohome.com · Local-first development build with sample catalogue — not yet trading. Product availability, prices and shipping are confirmed at order review.</div>
   </div>
 </footer>
 
+<div class="consent" id="consent" hidden>
+  <p>We use essential storage for your cart and account, and — only with your permission — anonymous analytics. <a href="#privacy" class="link">Privacy policy</a></p>
+  <div><button class="btn alt small-btn" id="consent-no" type="button">Essential only</button> <button class="btn dark small-btn" id="consent-yes" type="button">Allow analytics</button></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
+<div id="tearsheet" class="tearsheet" aria-hidden="true"></div>
 <script src="assets/js/app.js"></script>
 </body>
 </html>
