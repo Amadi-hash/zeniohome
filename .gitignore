@@ -2,3 +2,6 @@ server.log
 feeds/__pycache__/
 feeds/sync.log
 .DS_Store
+.cf-token
+.npm-cache/
+.admin-key

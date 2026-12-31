@@ -1,10 +1,11 @@
-/* Zenio Home — zeniohome.com — local-first storefront (full feature build)
-   Catalogue: data/catalogue.json. Cart, wishlist, account, orders, reviews and
-   messages persist in localStorage (zh_*). Checkout creates an order request;
-   our team confirms availability/shipping, then sends a secure payment link
-   (Visa/Mastercard/Amex/PayPal/Apple Pay). No card data touches this site.
-   Sourcing fields (source_type/source_ref/source_url/fulfilment_mode) are
-   internal and never rendered to customers. */
+/* Zenio Home — zeniohome.com — storefront with Cloudflare backend (Pages Functions + D1).
+   Accounts, orders, wishlist, messages, reviews, searches and subscribers are
+   stored server-side via /api/*. localStorage (zh_*) is only an offline/cache
+   fallback. Checkout creates a server order; our team confirms availability and
+   shipping, then sends a secure payment link (Visa/Mastercard/Amex/PayPal/Apple
+   Pay). No card data touches this site. Sourcing fields
+   (source_type/source_ref/source_url/fulfilment_mode) are internal and never
+   rendered to customers. */
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const GLYPH = { Lighting:'✦', Furniture:'❖', Art:'◎' };
@@ -14,6 +15,32 @@ const LS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
 };
+/* ---------- backend API client ---------- */
+const API = {
+  token: LS.get('zh_token', null),
+  ownerKey: LS.get('zh_owner', null) || ('guest-' + Math.random().toString(36).slice(2, 10)),
+  async call(path, opts={}){
+    const headers = { 'content-type':'application/json', ...(opts.headers||{}) };
+    if(this.token) headers['authorization'] = 'Bearer ' + this.token;
+    const res = await fetch('/api' + path, { ...opts, headers });
+    let data = {}; try{ data = await res.json(); }catch(e){}
+    if(!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+    return data;
+  },
+  setToken(t){ this.token = t; LS.set('zh_token', t); },
+  clearToken(){ this.token = null; LS.set('zh_token', null); }
+};
+LS.set('zh_owner', API.ownerKey);
+let serverReviews = {};
+async function syncWishlistToServer(){
+  try{ await API.call('/wishlist/sync', { method:'POST', body: JSON.stringify({ ownerKey: API.ownerKey, lists: wishlist.lists }) }); }catch(e){}
+}
+async function loadServerReviews(pid){
+  if(serverReviews[pid]) return serverReviews[pid];
+  try{ const d = await API.call('/reviews?product=' + encodeURIComponent(pid)); serverReviews[pid] = d.reviews || []; }
+  catch(e){ serverReviews[pid] = []; }
+  return serverReviews[pid];
+}
 
 /* ---------- currency + language ---------- */
 const RATES = { USD:{r:1, sym:'$', loc:'en-US'}, EUR:{r:0.92, sym:'€', loc:'de-DE'}, GBP:{r:0.79, sym:'£', loc:'en-GB'} };
@@ -74,6 +101,7 @@ function toggleSave(id){
     list.push(id); toast('Saved to “' + wishlist.activeList + '”.');
   }
   LS.set('zh_wishlist', wishlist);
+  syncWishlistToServer();
   $$(`[data-save="${id}"]`).forEach(b=>b.classList.toggle('saved', i<0));
   if(location.hash.startsWith('#wishlist')) renderWishlist();
 }
@@ -389,45 +417,50 @@ function fillAddressBook(){
     renderCheckoutSummary();
   };
 }
-function submitOrder(ev){
+async function submitOrder(ev){
   ev.preventDefault();
   const items = cartItems();
   if(!items.length){ toast('Your cart is empty.'); return; }
   const f = new FormData(ev.target);
   const est = renderCheckoutSummary();
-  const order = {
-    ref: 'ZH-' + Date.now().toString(36).toUpperCase(),
+  const payload = {
     name: f.get('name'), email: f.get('email'), country: f.get('country'),
     address: f.get('address'), notes: f.get('notes') || '',
     shipMethod: est.method, shipUSD: est.ship, protectionUSD: est.prot, taxUSD: est.taxAmount,
     items: items.map(({p,qty})=>({id:p.id, title:p.title, qty, priceUSD:p.priceUSD})),
-    totalUSD: est.total, subtotalUSD: est.subtotal,
-    placedAt: new Date().toISOString(),
-    status: 'Received — awaiting availability & shipping confirmation',
-    stage: 0,
-    timeline: [
-      {label:'Order request received', at:new Date().toISOString(), done:true},
-      {label:'Availability & shipping confirmed by our team', at:null, done:false},
-      {label:'Payment link sent — nothing charged yet', at:null, done:false},
-      {label:'Payment received — production / preparation', at:null, done:false},
-      {label:'Shipped with tracking', at:null, done:false},
-      {label:'Delivered', at:null, done:false},
-    ]
+    totalUSD: est.total, subtotalUSD: est.subtotal
   };
-  const orders = LS.get('zh_orders', []);
-  orders.push(order); LS.set('zh_orders', orders);
-  if(account && account.email === order.email){
-    // keep orders linked to the account automatically via email match
+  let order = null;
+  try{
+    const d = await API.call('/orders', { method:'POST', body: JSON.stringify(payload) });
+    order = d.order;
+  }catch(e){
+    // offline fallback: keep a local copy so the customer still gets a reference
+    order = { ...payload, ref:'ZH-' + Date.now().toString(36).toUpperCase(),
+      placedAt:new Date().toISOString(), status:'Received — awaiting availability & shipping confirmation', stage:0,
+      timeline:[{label:'Order request received', at:new Date().toISOString(), done:true},
+        {label:'Availability & shipping confirmed by our team', at:null, done:false},
+        {label:'Payment link sent — nothing charged yet', at:null, done:false},
+        {label:'Payment received — production / preparation', at:null, done:false},
+        {label:'Shipped with tracking', at:null, done:false},
+        {label:'Delivered', at:null, done:false}] };
+    const orders = LS.get('zh_orders', []); orders.push(order); LS.set('zh_orders', orders);
+    toast('Saved on this device — we will sync it when the server is reachable.');
   }
   cart = {}; saveCart();
   location.hash = '#confirmation/' + order.ref;
 }
-function findOrder(ref, email){
+async function findOrder(ref, email){
+  try{
+    const d = await API.call('/orders/track?ref=' + encodeURIComponent(ref||'') + '&email=' + encodeURIComponent(email||''));
+    if(d.order) return d.order;
+  }catch(e){}
   const orders = LS.get('zh_orders', []);
   return orders.find(o=>o.ref.toUpperCase()===String(ref||'').trim().toUpperCase() && (!email || o.email.toLowerCase()===String(email).trim().toLowerCase()));
 }
-function renderConfirmation(ref){
-  const o = findOrder(ref);
+async function renderConfirmation(ref){
+  const local = LS.get('zh_orders', []).find(o=>o.ref===ref);
+  const o = local || await findOrder(ref, account?.email || '');
   $('#confirmation-inner').innerHTML = o ? `
     <div class="empty" style="text-align:left">
       <h2 style="margin-top:0">Thank you, ${o.name.split(' ')[0]}.</h2>
@@ -439,9 +472,9 @@ function renderConfirmation(ref){
       <a class="btn dark" href="#shop">Continue browsing</a>
     </div>` : `<div class="empty">We could not find that order reference on this device.</div>`;
 }
-function renderTrackResult(ref, email){
+async function renderTrackResult(ref, email){
   const box = $('#track-result');
-  const o = findOrder(ref, email);
+  const o = await findOrder(ref, email);
   if(!o){ box.innerHTML = `<div class="empty">No order matches that reference and email on this device. Orders placed here are stored in this browser — please check the details from your confirmation.</div>`; return; }
   const tl = o.timeline.map(t=>`<li class="${t.done?'done':''}"><span class="dot"></span><span>${t.label}${t.at?` — <small>${new Date(t.at).toLocaleString()}</small>`:''}</span></li>`).join('');
   box.innerHTML = `<div class="order-card">
@@ -465,9 +498,30 @@ function renderWishlist(){
   bindCards('#wishlist-grid');
 }
 
-/* ---------- account ---------- */
-function renderAccount(){
+/* ---------- account (server-backed, local fallback) ---------- */
+let serverOrders = null, serverAddresses = null, serverSearches = null;
+async function refreshMe(){
+  if(!API.token) return null;
+  try{
+    const d = await API.call('/auth/me');
+    account = d.account;
+    serverOrders = d.orders || [];
+    serverAddresses = d.addresses || [];
+    serverSearches = d.searches || [];
+    if(d.lists && Object.keys(d.lists).length){
+      wishlist.lists = d.lists;
+      if(!wishlist.lists[wishlist.activeList]) wishlist.activeList = Object.keys(d.lists)[0];
+      LS.set('zh_wishlist', wishlist);
+    }
+    addresses = serverAddresses.map(a=>({label:a.label, country:a.country, address:a.address}));
+    savedSearches = serverSearches.map(s=>({label:s.label, state:s.state, at:s.at}));
+    fillAddressBook();
+    return d;
+  }catch(e){ API.clearToken(); return null; }
+}
+async function renderAccount(){
   const box = $('#account-inner');
+  if(API.token && !account) await refreshMe();
   if(!account){
     box.innerHTML = `
       <div class="section-head"><div><span class="eyebrow">Account</span><h2>Welcome to Zenio Home</h2><p>Create an account to keep your wishlist synced on this device, save addresses, follow searches and see your order history.</p></div></div>
@@ -476,7 +530,7 @@ function renderAccount(){
         <div><label for="a-email">Email *</label><input id="a-email" type="email" required autocomplete="email"></div>
         <div><label for="a-pass">Password *</label><input id="a-pass" type="password" required minlength="6" autocomplete="new-password"></div>
         <button class="btn dark" type="submit">Create account</button>
-        <p class="filter-note">Demo account stored locally in your browser. Connect a backend for real sign-in across devices.</p>
+        <p class="filter-note">Your account is stored securely on our server. Passwords are hashed — we never see them.</p>
       </form>
       <form class="order" id="login-form" style="max-width:520px;margin-top:28px">
         <h3 style="font-weight:normal;margin:0">Sign in</h3>
@@ -484,39 +538,49 @@ function renderAccount(){
         <div><label for="l-pass">Password *</label><input id="l-pass" type="password" required autocomplete="current-password"></div>
         <button class="btn alt" type="submit">Sign in</button>
       </form>`;
-    $('#register-form').addEventListener('submit', e=>{
+    $('#register-form').addEventListener('submit', async e=>{
       e.preventDefault();
-      account = { name:$('#a-name').value.trim(), email:$('#a-email').value.trim().toLowerCase(), pass:$('#a-pass').value, createdAt:new Date().toISOString() };
-      LS.set('zh_account', account);
-      toast('Account created. Welcome, ' + account.name.split(' ')[0] + '.');
-      renderAccount(); syncAccountUI();
+      try{
+        const d = await API.call('/auth/register', { method:'POST', body: JSON.stringify({ name:$('#a-name').value.trim(), email:$('#a-email').value.trim(), password:$('#a-pass').value }) });
+        API.setToken(d.token); account = d.account; LS.set('zh_account', account);
+        await syncWishlistToServer();
+        toast('Account created. Welcome, ' + account.name.split(' ')[0] + '.');
+        renderAccount(); syncAccountUI();
+      }catch(err){ toast(err.message); }
     });
-    $('#login-form').addEventListener('submit', e=>{
+    $('#login-form').addEventListener('submit', async e=>{
       e.preventDefault();
-      const em = $('#l-email').value.trim().toLowerCase(), pw = $('#l-pass').value;
-      if(account && account.email===em && account.pass===pw){ toast('Welcome back.'); renderAccount(); syncAccountUI(); }
-      else toast('No matching account on this device. Create one above.');
+      try{
+        const d = await API.call('/auth/login', { method:'POST', body: JSON.stringify({ email:$('#l-email').value.trim(), password:$('#l-pass').value }) });
+        API.setToken(d.token); account = d.account; LS.set('zh_account', account);
+        await refreshMe(); await syncWishlistToServer();
+        toast('Welcome back.');
+        renderAccount(); syncAccountUI();
+      }catch(err){ toast(err.message); }
     });
     return;
   }
-  const myOrders = LS.get('zh_orders', []).filter(o=>o.email.toLowerCase()===account.email);
+  const localOrders = LS.get('zh_orders', []).filter(o=>o.email.toLowerCase()===account.email);
+  const myOrders = [...(serverOrders||[]), ...localOrders.filter(l=>!(serverOrders||[]).some(s=>s.ref===l.ref))];
   const tab = box.dataset.tab || 'orders';
   const tabs = [['orders','Orders'],['addresses','Addresses'],['searches','Followed searches'],['lists','Wishlist lists']];
   let body = '';
   if(tab==='orders'){
     body = myOrders.length ? myOrders.map(o=>`<div class="order-card"><h4>${o.ref} <span class="status-pill">${o.status}</span></h4>
-      <p style="color:var(--muted);margin:0">${o.items.length} piece(s) · ${money(o.totalUSD)} · ${new Date(o.placedAt).toLocaleDateString()}</p>
+      <p style="color:var(--muted);margin:0">${o.items.length} piece(s) · ${money(o.totalUSD)} · ${new Date(o.placedAt||o.createdAt).toLocaleDateString()}</p>
       <p style="margin:10px 0 0"><a class="link" href="#track" data-track-ref="${o.ref}">Track →</a></p></div>`).join('')
       : `<div class="empty">No orders yet under ${account.email}.<br><br><a class="btn dark" href="#shop">Browse the catalogue</a></div>`;
   } else if(tab==='addresses'){
-    body = (addresses.length ? addresses.map((a,i)=>`<div class="saved-addr"><strong>${a.label||'Address'}</strong><br>${a.address}<br>${a.country||''} <button class="btn alt small-btn" data-del-addr="${i}" style="float:right">Delete</button></div>`).join('') : '<div class="empty">No saved addresses yet.</div>')
+    const addrList = serverAddresses || addresses;
+    body = (addrList.length ? addrList.map((a,i)=>`<div class="saved-addr"><strong>${a.label||'Address'}</strong><br>${a.address}<br>${a.country||''} <button class="btn alt small-btn" data-del-addr="${i}" style="float:right">Delete</button></div>`).join('') : '<div class="empty">No saved addresses yet.</div>')
       + `<form class="order" id="addr-form" style="margin-top:18px;max-width:520px">
           <div><label>Label</label><input id="ad-label" placeholder="Home / Studio"></div>
           <div><label>Country</label><select id="ad-country">${COUNTRIES.map(c=>`<option>${c}</option>`).join('')}</select></div>
           <div><label>Address *</label><input id="ad-address" required placeholder="Street, city, postcode"></div>
           <button class="btn dark" type="submit">Save address</button></form>`;
   } else if(tab==='searches'){
-    body = savedSearches.length ? savedSearches.map((s,i)=>`<div class="saved-addr"><strong>${s.label}</strong><br><span style="color:var(--muted);font-size:13px">${s.at}</span> <button class="btn alt small-btn" data-del-search="${i}" style="float:right">Remove</button> <button class="btn small-btn" data-run-search="${i}" style="float:right;margin-right:8px">View matches</button></div>`).join('')
+    const sList = serverSearches || savedSearches;
+    body = sList.length ? sList.map((s,i)=>`<div class="saved-addr"><strong>${s.label}</strong><br><span style="color:var(--muted);font-size:13px">${s.at}</span> <button class="btn small-btn" data-run-search="${i}" style="float:right;margin-right:8px">View matches</button></div>`).join('')
       : '<div class="empty">No followed searches yet. Use “Follow this search” in the shop filters.</div>';
   } else {
     body = Object.entries(wishlist.lists).map(([n,ids])=>`<div class="saved-addr"><strong>${n}</strong> — ${ids.length} piece(s) <button class="btn alt small-btn" data-open-list="${n.replace(/"/g,'&quot;')}" style="float:right">Open</button></div>`).join('')
@@ -530,17 +594,18 @@ function renderAccount(){
       <div>${body}</div>
     </div>`;
   $$('#account-inner [data-tab]').forEach(b=>b.addEventListener('click',()=>{ box.dataset.tab=b.dataset.tab; renderAccount(); }));
-  $('#logout-btn').addEventListener('click',()=>{ account=null; LS.set('zh_account',null); toast('Signed out.'); renderAccount(); syncAccountUI(); });
-  $$('#account-inner [data-del-addr]').forEach(b=>b.addEventListener('click',()=>{ addresses.splice(+b.dataset.delAddr,1); LS.set('zh_addresses',addresses); renderAccount(); }));
-  $$('#account-inner [data-del-search]').forEach(b=>b.addEventListener('click',()=>{ savedSearches.splice(+b.dataset.delSearch,1); LS.set('zh_saved_searches',savedSearches); renderAccount(); }));
-  $$('#account-inner [data-run-search]').forEach(b=>b.addEventListener('click',()=>{ applySearch(savedSearches[+b.dataset.runSearch].state); location.hash='#shop'; }));
+  $('#logout-btn').addEventListener('click',()=>{ account=null; serverOrders=null; serverAddresses=null; serverSearches=null; API.clearToken(); LS.set('zh_account',null); toast('Signed out.'); renderAccount(); syncAccountUI(); });
+  $$('#account-inner [data-del-addr]').forEach(b=>b.addEventListener('click', async ()=>{ const a=(serverAddresses||addresses)[+b.dataset.delAddr]; if(a && a.id){ try{ await API.call('/addresses/'+a.id, {method:'DELETE'}); }catch(e){} } await refreshMe(); renderAccount(); }));
+  $$('#account-inner [data-run-search]').forEach(b=>b.addEventListener('click',()=>{ const s=(serverSearches||savedSearches)[+b.dataset.runSearch]; if(s) applySearch(s.state); location.hash='#shop'; }));
   $$('#account-inner [data-open-list]').forEach(b=>b.addEventListener('click',()=>{ wishlist.activeList=b.dataset.openList; LS.set('zh_wishlist',wishlist); location.hash='#wishlist'; }));
   $$('#account-inner [data-track-ref]').forEach(a=>a.addEventListener('click',()=>{ const r=a.dataset.trackRef; setTimeout(()=>{ $('#t-ref').value=r; $('#t-email').value=account.email; renderTrackResult(r, account.email); },50); }));
   const af = $('#addr-form');
-  if(af) af.addEventListener('submit', e=>{
+  if(af) af.addEventListener('submit', async e=>{
     e.preventDefault();
-    addresses.push({ label:$('#ad-label').value.trim()||'Address', country:$('#ad-country').value, address:$('#ad-address').value.trim() });
-    LS.set('zh_addresses', addresses); toast('Address saved.'); renderAccount();
+    try{
+      await API.call('/addresses', { method:'POST', body: JSON.stringify({ label:$('#ad-label').value.trim()||'Address', country:$('#ad-country').value, address:$('#ad-address').value.trim() }) });
+      await refreshMe(); toast('Address saved.'); renderAccount();
+    }catch(err){ toast(err.message); }
   });
 }
 function applySearch(s){
@@ -562,7 +627,8 @@ function reviewsFor(p){
   const seed = [];
   if(p.badge==='New arrival') seed.push({name:'Private client', stars:5, text:'Even better in person — the finish and proportions are superb.', when:'Recent'});
   if(/vintage/i.test(p.condition||'')) seed.push({name:'Collector, London', stars:5, text:'Arrived beautifully packed, exactly as described. Rewiring is excellent.', when:'Recent'});
-  return [...seed, ...(all[p.id]||[])];
+  const server = (serverReviews[p.id]||[]).map(r=>({name:r.name, stars:r.stars, text:r.text, when:'Verified buyer'}));
+  return [...seed, ...server, ...(all[p.id]||[])];
 }
 function galleryImages(p){
   const imgs = [];
@@ -677,12 +743,17 @@ function renderDetail(id){
     const msgs = LS.get('zh_messages', []); msgs.push({type:'customization', text:msg, at:new Date().toISOString()}); LS.set('zh_messages', msgs);
     toast('Customization request noted — our team will confirm feasibility and price. Or write to orders@zeniohome.com.');
   });
+  loadServerReviews(p.id).then(()=>{});
   const rf = $('#review-form');
-  if(rf) rf.addEventListener('submit', e=>{
+  if(rf) rf.addEventListener('submit', async e=>{
     e.preventDefault();
-    const all = LS.get('zh_reviews', {});
-    (all[p.id] = all[p.id] || []).push({ name:$('#rv-name').value.trim(), stars:+$('#rv-stars').value, text:$('#rv-text').value.trim(), when:'Just now' });
-    LS.set('zh_reviews', all);
+    const rev = { name:$('#rv-name').value.trim(), stars:+$('#rv-stars').value, text:$('#rv-text').value.trim() };
+    try{ await API.call('/reviews', { method:'POST', body: JSON.stringify({ product:p.id, ...rev }) }); delete serverReviews[p.id]; }
+    catch(err){
+      const all = LS.get('zh_reviews', {});
+      (all[p.id] = all[p.id] || []).push({ ...rev, when:'Just now' });
+      LS.set('zh_reviews', all);
+    }
     toast('Thank you — your review has been published.');
     renderDetail(p.id);
   });
@@ -828,9 +899,10 @@ async function init(){
   $('#save-search')?.addEventListener('click',()=>{
     const s = currentSearchState();
     const label = [s.dept!=='All'?s.dept:'', s.sub!=='All'?s.sub:'', s.material!=='All'?s.material:'', s.q?`“${s.q}”`:''].filter(Boolean).join(' · ') || 'All pieces';
-    savedSearches.push({ label, state:s, at:new Date().toLocaleString() });
-    LS.set('zh_saved_searches', savedSearches);
-    toast(account ? 'Search followed — find it in your account.' : 'Search followed on this device. Create an account to keep it.');
+    (async ()=>{
+      try{ await API.call('/searches', { method:'POST', body: JSON.stringify({ ownerKey:API.ownerKey, label, state:s }) }); if(API.token) await refreshMe(); toast('Search followed — find it in your account.'); }
+      catch(e){ savedSearches.push({ label, state:s, at:new Date().toLocaleString() }); LS.set('zh_saved_searches', savedSearches); toast('Search followed on this device.'); }
+    })();
   });
   // image search
   $('#img-search-btn')?.addEventListener('click',()=>{ const p=$('#img-search-panel'); if(p) p.hidden = !p.hidden; });
@@ -860,36 +932,36 @@ async function init(){
   $$('input[name=shipmethod]').forEach(r=>r.addEventListener('change', renderCheckoutSummary));
   $('#o-protection')?.addEventListener('change', renderCheckoutSummary);
   $('#track-form')?.addEventListener('submit', e=>{ e.preventDefault(); renderTrackResult($('#t-ref').value, $('#t-email').value); });
-  $('#contact-form')?.addEventListener('submit', e=>{
+  $('#contact-form')?.addEventListener('submit', async e=>{
     e.preventDefault();
-    const msgs = LS.get('zh_messages', []);
-    msgs.push({ type:'contact', name:$('#c-name').value, email:$('#c-email').value, subject:$('#c-subject').value, text:$('#c-message').value, at:new Date().toISOString() });
-    LS.set('zh_messages', msgs);
+    const payload = { name:$('#c-name').value, email:$('#c-email').value, subject:$('#c-subject').value, text:$('#c-message').value };
+    try{ await API.call('/messages', { method:'POST', body: JSON.stringify({ type:'contact', ...payload, payload }) }); }
+    catch(err){ const msgs = LS.get('zh_messages', []); msgs.push({ type:'contact', ...payload, at:new Date().toISOString() }); LS.set('zh_messages', msgs); }
     toast('Thank you — your message has been sent. We reply within one business day.');
     e.target.reset();
   });
-  $('#trade-form')?.addEventListener('submit', e=>{
+  $('#trade-form')?.addEventListener('submit', async e=>{
     e.preventDefault();
-    const msgs = LS.get('zh_messages', []);
-    msgs.push({ type:'trade', name:$('#tr-name').value, email:$('#tr-email').value, company:$('#tr-company').value, kind:$('#tr-type').value, notes:$('#tr-notes').value, at:new Date().toISOString() });
-    LS.set('zh_messages', msgs);
+    const payload = { name:$('#tr-name').value, email:$('#tr-email').value, company:$('#tr-company').value, kind:$('#tr-type').value, notes:$('#tr-notes').value };
+    try{ await API.call('/messages', { method:'POST', body: JSON.stringify({ type:'trade', ...payload, payload }) }); }
+    catch(err){ const msgs = LS.get('zh_messages', []); msgs.push({ type:'trade', ...payload, at:new Date().toISOString() }); LS.set('zh_messages', msgs); }
     toast('Trade application received — we will verify and reply with your trade pricing.');
     e.target.reset();
   });
-  $('#return-form')?.addEventListener('submit', e=>{
+  $('#return-form')?.addEventListener('submit', async e=>{
     e.preventDefault();
-    const o = findOrder($('#r-ref').value, $('#r-email').value);
-    const msgs = LS.get('zh_messages', []);
-    msgs.push({ type:'return', ref:$('#r-ref').value, email:$('#r-email').value, reason:$('#r-reason').value, notes:$('#r-notes').value, orderFound: !!o, at:new Date().toISOString() });
-    LS.set('zh_messages', msgs);
+    const o = await findOrder($('#r-ref').value, $('#r-email').value);
+    const payload = { ref:$('#r-ref').value, email:$('#r-email').value, reason:$('#r-reason').value, notes:$('#r-notes').value, orderFound: !!o };
+    try{ await API.call('/messages', { method:'POST', body: JSON.stringify({ type:'return', ...payload, payload }) }); }
+    catch(err){ const msgs = LS.get('zh_messages', []); msgs.push({ type:'return', ...payload, at:new Date().toISOString() }); LS.set('zh_messages', msgs); }
     toast(o ? 'Return requested for ' + o.ref + ' — our team will email return instructions.' : 'Request noted. Please check the reference and email match your confirmation.');
     e.target.reset();
   });
-  $('#newsletter-form')?.addEventListener('submit', e=>{
+  $('#newsletter-form')?.addEventListener('submit', async e=>{
     e.preventDefault();
-    const subs = LS.get('zh_subscribers', []);
-    subs.push({ email:e.target.querySelector('input').value, at:new Date().toISOString() });
-    LS.set('zh_subscribers', subs);
+    const email = e.target.querySelector('input').value;
+    try{ await API.call('/subscribe', { method:'POST', body: JSON.stringify({ email }) }); }
+    catch(err){ const subs = LS.get('zh_subscribers', []); subs.push({ email, at:new Date().toISOString() }); LS.set('zh_subscribers', subs); }
     toast('Thank you — you are on the list. We will be in touch shortly.');
     e.target.reset();
   });
@@ -900,6 +972,9 @@ async function init(){
     $('#consent-yes').addEventListener('click',()=>{ LS.set('zh_consent','analytics'); consent.hidden=true; toast('Thank you — anonymous analytics enabled.'); });
     $('#consent-no').addEventListener('click',()=>{ LS.set('zh_consent','essential'); consent.hidden=true; });
   }
+  // restore session + sync wishlist on load
+  if(API.token){ refreshMe().then(()=>{ syncAccountUI(); syncWishlistToServer(); }); }
+  else { syncWishlistToServer(); }
   syncAccountUI();
   renderCartCount();
   route();

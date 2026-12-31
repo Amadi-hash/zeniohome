@@ -1,3 +1,8 @@
 name = "zeniohome"
 compatibility_date = "2026-12-31"
 pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zeniohome-db"
+database_id = "723238a8-5150-4fb4-9959-899b980b89a6"
