@@ -38,11 +38,13 @@ function renderCartCount(){
 
 function thumbHTML(p, big=false){
   const g = SUBGLYPH[p.subcategory] || GLYPH[p.department] || '✦';
-  const img = p.image ? `<img src="${p.image}" alt="${p.title.replace(/"/g,'&quot;')}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">` : '';
-  return `<div class="thumb ${p.department.toLowerCase()}" style="position:relative;overflow:hidden">
-    ${p.badge?`<span class="badge" style="z-index:2">${p.badge}</span>`:''}
-    ${p.sample?`<span class="sample-flag" style="z-index:2">SAMPLE</span>`:''}
-    ${img}<span aria-hidden="true" style="position:relative;z-index:1">${g}</span></div>`;
+  const img = p.image ? `<img src="${p.image}" alt="${p.title.replace(/"/g,'&quot;')}" loading="lazy" onerror="this.remove()">` : '';
+  return `<div class="thumb ${p.department.toLowerCase()}">
+    <span class="glyph-fallback" aria-hidden="true">${g}</span>
+    ${img}
+    ${p.badge?`<span class="badge">${p.badge}</span>`:''}
+    ${p.sample?`<span class="sample-flag">SAMPLE</span>`:''}
+    </div>`;
 }
 
 function cardHTML(p){
@@ -51,13 +53,13 @@ function cardHTML(p){
     ${thumbHTML(p)}
     <div class="card-body">
       <span class="dept">${p.department} · ${p.subcategory}</span>
-      <h3><a href="#product/${p.id}">${p.title}</a></h3>
       <span class="maker">${p.maker} · ${p.era}</span>
+      <h3><a href="#product/${p.id}">${p.title}</a></h3>
       <div class="price">${was}${money(p.priceUSD)}</div>
-      <span style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;color:var(--muted)">${p.leadTimeDays}</span>
+      <span class="lead">${p.leadTimeDays}</span>
     </div>
     <div class="card-actions">
-      <button class="btn alt" data-add="${p.id}">Add to cart</button>
+      <button class="btn alt" data-add="${p.id}">Add to bag</button>
       <a class="btn" href="#product/${p.id}">View piece</a>
     </div></article>`;
 }
@@ -103,13 +105,21 @@ function renderFeatured(){
   $('#featured-grid').innerHTML = feat.map(cardHTML).join('');
   $$('#featured-grid [data-add]').forEach(b=>b.addEventListener('click',()=>addToCart(b.dataset.add)));
   const depts = ['Lighting','Furniture','Art'];
+  const heroImg = PRODUCTS.find(p=>p.department==='Lighting' && p.image)?.image;
+  if(heroImg){ const h=$('#hero-img'); if(h) h.src = heroImg; }
+  const storyImg = PRODUCTS.find(p=>p.department==='Furniture' && p.image)?.image;
+  if(storyImg){ const s=$('#story-img'); if(s) s.src = storyImg; }
   $('#dept-grid').innerHTML = depts.map(d=>{
     const n = PRODUCTS.filter(p=>p.department===d).length;
     const desc = {Lighting:'Pendants, chandeliers, floor and table lamps — new and vintage, rewired where applicable.',
       Furniture:'Seating, tables and storage — made to order by specialist makers, plus restored vintage pieces.',
       Art:'Original paintings, sculpture, ceramics and vintage prints, each with provenance notes.'}[d];
-    return `<div class="dept-card"><div class="glyph">${GLYPH[d]}</div><h3>${d}</h3><p>${desc}</p>
-      <a class="link" href="#shop" data-dept-link="${d}">Browse ${d} (${n}) →</a></div>`;
+    const tileImg = PRODUCTS.find(p=>p.department===d && p.image)?.image;
+    return `<a class="dept-tile" href="#shop" data-dept-link="${d}">
+      <span class="tile-fallback" aria-hidden="true">${GLYPH[d]}</span>
+      ${tileImg?`<img src="${tileImg}" alt="${d}" loading="lazy" onerror="this.remove()">`:''}
+      <span class="tile-label"><h3>${d}</h3><p>${desc}</p><span class="tile-count">Browse ${d} · ${n} pieces →</span></span>
+    </a>`;
   }).join('');
   $$('[data-dept-link]').forEach(a=>a.addEventListener('click',()=>{
     activeDept = a.dataset.deptLink;
@@ -132,23 +142,30 @@ function renderDetail(id){
   const was = p.compareAtUSD ? `<span class="was">${money(p.compareAtUSD)}</span>` : '';
   const related = PRODUCTS.filter(x=>x.department===p.department && x.id!==p.id).slice(0,3);
   $('#detail-inner').innerHTML = `
-    <p style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:var(--muted)"><a href="#shop">← Back to catalogue</a></p>
+    <p class="crumbs"><a href="#home">Home</a> · <a href="#shop">Shop</a> · ${p.department} · ${p.subcategory}</p>
     <div class="detail">
       <div>${thumbHTML(p,true)}
         <div class="notice">Sample listing for design review. Final availability, landed price and shipping are confirmed by our team before any payment is taken.</div>
       </div>
       <div>
-        <span class="dept" style="font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.14em;color:var(--gold-dark)">${p.department} · ${p.subcategory}</span>
-        <h2 style="margin:8px 0">${p.title}</h2>
+        <span class="eyebrow">${p.department} · ${p.subcategory}</span>
+        <h2 style="margin:10px 0 6px;font-size:34px;font-weight:normal;line-height:1.15">${p.title}</h2>
         <p style="color:var(--muted);margin:0 0 6px">${p.maker} · ${p.era} · ${p.condition}</p>
         <div class="price" style="font-size:26px">${was}${money(p.priceUSD)}</div>
         <p style="margin-top:14px">${p.description}</p>
         <div class="qty">
-          <label for="qty" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;color:var(--muted)">Quantity</label>
+          <label for="qty">Quantity</label>
           <input type="number" id="qty" value="1" min="1" max="9">
-          <button class="btn dark" id="detail-add">Add to cart</button>
+          <button class="btn dark" id="detail-add">Add to bag</button>
+          <a class="btn alt" href="#contact">Ask for more info</a>
         </div>
-        <p style="font-family:Helvetica,Arial,sans-serif;font-size:13.5px;color:var(--muted)">Lead time: ${p.leadTimeDays}<br>Returns: ${p.returnsDays} days from delivery, subject to our returns policy.</p>
+        <p style="font-family:var(--sans);font-size:13px;color:var(--muted)">Lead time: ${p.leadTimeDays}<br>Returns: ${p.returnsDays} days from delivery, subject to our returns policy.</p>
+        <div class="assurance">
+          <div><h5>Shipping</h5><p>Insured worldwide delivery; white-glove available on request.</p></div>
+          <div><h5>Returns</h5><p>${p.returnsDays}-day returns on eligible pieces.</p></div>
+          <div><h5>Made to order</h5><p>Finishes &amp; dimensions confirmed by our team before production.</p></div>
+          <div><h5>Reference</h5><p>${p.id}</p></div>
+        </div>
         <div class="spec"><dl>
           <dt>Materials</dt><dd>${p.materials}</dd>
           <dt>Dimensions</dt><dd>${p.dimensions}</dd>
@@ -178,9 +195,9 @@ function renderCart(){
     <tbody>${items.map(({p,qty})=>`<tr>
       <td><strong>${p.title}</strong><br><span style="color:var(--muted);font-size:13px">${p.maker} · ${p.id}</span></td>
       <td>${money(p.priceUSD)}</td>
-      <td><input type="number" min="1" max="9" value="${qty}" data-qty="${p.id}" style="width:62px;padding:7px;border:1px solid var(--line);border-radius:8px"></td>
+      <td><input type="number" min="1" max="9" value="${qty}" data-qty="${p.id}" style="width:62px;padding:9px;border:1px solid var(--line);font:inherit"></td>
       <td>${money(p.priceUSD*qty)}</td>
-      <td><button class="btn alt" data-remove="${p.id}" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px">Remove</button></td>
+      <td><button class="btn alt" data-remove="${p.id}" style="padding:9px 14px">Remove</button></td>
     </tr>`).join('')}</tbody></table>`;
   $$('#cart-wrap [data-qty]').forEach(inp=>inp.addEventListener('change',()=>{
     const v = Math.max(1, Math.min(9, Number(inp.value||1)));
@@ -277,6 +294,8 @@ async function init(){
     fillSubcategories(); renderShop(); markNav();
   });
   const orderForm = $('#order-form'); if(orderForm) orderForm.addEventListener('submit', submitOrder);
+  const nl = $('#newsletter-form');
+  if(nl) nl.addEventListener('submit', e=>{ e.preventDefault(); toast('Thank you — you are on the list. We will be in touch shortly.'); nl.reset(); });
   renderFeatured(); renderCartCount(); route();
   window.addEventListener('hashchange', route);
 }

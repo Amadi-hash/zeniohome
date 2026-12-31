@@ -11,6 +11,13 @@
 <body>
 <div class="sample-banner">Sample catalogue for design review — product names, makers and prices are placeholders. <strong>Replace with licensed feed / direct-producer imports before launch.</strong></div>
 
+<div class="utility">
+  <div class="container">
+    <span>Shipping to: Worldwide · USD ($)</span>
+    <span><a href="#contact">About</a> &nbsp;·&nbsp; <a href="#contact">Contact</a> &nbsp;·&nbsp; <a href="#contact">Trade programme</a></span>
+  </div>
+</div>
+
 <header class="site">
   <div class="container nav">
     <a class="brand" href="#home">ZENIO<span>HOME</span><small>ZENIOHOME.COM · LIGHTING · FURNITURE · ART</small></a>
@@ -34,11 +41,16 @@
   <!-- HOME -->
   <div id="view-home">
     <div class="hero">
+      <img class="hero-img" id="hero-img" alt="" onerror="this.remove()">
+      <div class="hero-shade"></div>
       <div class="container">
-        <h1>Fine lighting, furniture and art — <em>curated under one roof.</em></h1>
+        <span class="eyebrow" style="color:var(--bronze-soft)">Lighting · Furniture · Art</span>
+        <h1>The world of fine Italian craft &amp; design, <em>curated under one roof.</em></h1>
         <p>Zenio Home brings together made-to-order pieces from specialist makers, restored vintage classics and original art. Every piece is reviewed by our team before it is listed.</p>
-        <a class="btn" href="#shop">Browse the catalogue</a>
-        <a class="btn ghost" href="#contact">Talk to our team</a>
+        <div class="hero-cta">
+          <a class="btn solid-light" href="#shop">Discover more</a>
+          <a class="btn light" href="#contact">Talk to our team</a>
+        </div>
         <div class="hero-stats">
           <div><strong>3</strong>collections — Lighting · Furniture · Art</div>
           <div><strong>Made to order</strong>finishes &amp; fabrics on request</div>
@@ -47,10 +59,19 @@
       </div>
     </div>
 
+    <div class="services">
+      <div class="container">
+        <div class="service"><span class="s-glyph">✦</span><h4>Worldwide shipping</h4><p>Insured delivery to 50+ countries, white-glove on request.</p></div>
+        <div class="service"><span class="s-glyph">❖</span><h4>Made to order</h4><p>Finishes, fabrics and dimensions tailored by specialist makers.</p></div>
+        <div class="service"><span class="s-glyph">◎</span><h4>Reviewed by experts</h4><p>Every vintage and one-of-one piece is checked before listing.</p></div>
+        <div class="service"><span class="s-glyph">✧</span><h4>14-day returns</h4><p>Change of mind? Return eligible pieces within 14 days.</p></div>
+      </div>
+    </div>
+
     <section>
       <div class="container">
         <div class="section-head">
-          <div><h2>Shop by collection</h2><p>Three departments, one standard: pieces we would place in our own homes and projects.</p></div>
+          <div><span class="eyebrow">Collections</span><h2>Shop by collection</h2><p>Three departments, one standard: pieces we would place in our own homes and projects.</p></div>
         </div>
         <div class="dept-grid" id="dept-grid"></div>
       </div>
@@ -59,10 +80,26 @@
     <section style="padding-top:0">
       <div class="container">
         <div class="section-head">
-          <div><h2>Featured pieces</h2><p>A rotating edit from across the catalogue.</p></div>
+          <div><span class="eyebrow">New arrivals &amp; editor’s edit</span><h2>Featured pieces</h2><p>A rotating edit from across the catalogue.</p></div>
           <a class="link" href="#shop">View all pieces →</a>
         </div>
         <div class="grid" id="featured-grid"></div>
+      </div>
+    </section>
+
+    <section class="story">
+      <div class="container">
+        <div>
+          <span class="eyebrow" style="color:var(--bronze-soft)">The Zenio Home standard</span>
+          <h2>Craftsmanship, <em>chosen slowly.</em></h2>
+          <p>Lighting, furniture and art made by hand, restored with care, or selected one piece at a time. We favour makers who work in small batches and materials that age gracefully — Murano glass, bronze, alabaster, solid timber, stone.</p>
+          <p>When a piece is made to order, our team confirms finishes, dimensions and lead times directly before you commit. When it is one of one, we confirm availability first — nothing is charged until everything is agreed.</p>
+          <a class="btn light" href="#contact" style="margin-top:10px">Our story &amp; services</a>
+        </div>
+        <div class="story-img">
+          <span class="tile-fallback" aria-hidden="true">❖</span>
+          <img id="story-img" alt="" onerror="this.remove()">
+        </div>
       </div>
     </section>
 
@@ -83,13 +120,14 @@
     <section>
       <div class="container">
         <div class="section-head">
-          <div><h2>The catalogue</h2><p>Lighting, Furniture and Art. Use the filters to narrow by department, era and budget.</p></div>
+          <div><span class="eyebrow">Shop</span><h2>The catalogue</h2><p>Lighting, Furniture and Art. Use the filters to narrow by department, era and budget.</p></div>
         </div>
         <div class="layout">
           <aside class="filters" aria-label="Filters">
+            <span class="eyebrow">Refine</span>
             <h3>Refine</h3>
             <label for="q">Search</label>
-            <input type="search" id="q" placeholder="Title, maker, material…" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit">
+            <input type="search" id="q" placeholder="Title, maker, material…">
             <label for="f-dept">Department</label>
             <select id="f-dept">
               <option value="All">All departments</option>
@@ -101,7 +139,7 @@
             <select id="f-era"><option value="All">All eras</option></select>
             <label for="f-max">Max price (USD)</label>
             <input type="number" id="f-max" placeholder="e.g. 5000" min="0">
-            <label class="checkrow" style="margin-top:16px"><input type="checkbox" id="f-ready"> Ready to ship only</label>
+            <label class="checkrow"><input type="checkbox" id="f-ready"> Ready to ship only</label>
             <button class="btn dark" id="clear-filters" style="width:100%;margin-top:14px" type="button">Clear filters</button>
           </aside>
           <div>
@@ -192,6 +230,20 @@
     </section>
   </div>
 </main>
+
+<div class="newsletter">
+  <div class="container">
+    <div>
+      <span class="eyebrow">The Zenio Home journal</span>
+      <h2>New pieces, maker stories &amp; private previews.</h2>
+      <p>One considered letter a month — new arrivals, restored vintage finds and the craftspeople behind them. No noise.</p>
+    </div>
+    <form id="newsletter-form">
+      <input type="email" required placeholder="Your email address" aria-label="Email address">
+      <button class="btn dark" type="submit">Subscribe</button>
+    </form>
+  </div>
+</div>
 
 <footer class="site">
   <div class="container">
