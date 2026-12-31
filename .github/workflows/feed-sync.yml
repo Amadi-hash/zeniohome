@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Sync Artemest + 1stDibs public listings
-        run: python3 feeds/sync_feeds.py --limit 300
+        run: python3 feeds/sync_feeds.py --limit 900
       - name: Commit updated catalogue
         run: |
           git config user.name "zeniohome-bot"
