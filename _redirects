@@ -1,0 +1,3 @@
+/shop /#shop 200
+/cart /#cart 200
+/product/* /#product/:splat 200
