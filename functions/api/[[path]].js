@@ -65,7 +65,7 @@ function publicAccount(a) { return a ? { id: a.id, name: a.name, email: a.email,
 
 async function handleAuth(env, req, seg) {
   const body = await readJson(req);
-  if (seg[1] === 'register' && req.method === 'POST') {
+  if (seg[2] === 'register' && req.method === 'POST') {
     const name = String(body.name || '').trim();
     const email = cleanEmail(body.email);
     const password = String(body.password || '');
@@ -79,7 +79,7 @@ async function handleAuth(env, req, seg) {
     const token = await newSession(env, r.id);
     return json({ token, account: publicAccount(r) }, 201);
   }
-  if (seg[1] === 'login' && req.method === 'POST') {
+  if (seg[2] === 'login' && req.method === 'POST') {
     const email = cleanEmail(body.email);
     const password = String(body.password || '');
     const row = await env.DB.prepare('SELECT * FROM accounts WHERE email = ?').bind(email).first();
@@ -89,7 +89,7 @@ async function handleAuth(env, req, seg) {
     const token = await newSession(env, row.id);
     return json({ token, account: publicAccount(row) });
   }
-  if (seg[1] === 'me' && req.method === 'GET') {
+  if (seg[2] === 'me' && req.method === 'GET') {
     const acc = await accountFromToken(env, req);
     if (!acc) return err('Not signed in.', 401);
     const addresses = await env.DB.prepare('SELECT id, label, country, address FROM addresses WHERE account_id = ? ORDER BY id').bind(acc.id).all();
@@ -125,7 +125,7 @@ function mapOrder(r) {
 }
 
 async function handleOrders(env, req, seg, url) {
-  if (seg[1] === 'track' && req.method === 'GET') {
+  if (seg[2] === 'track' && req.method === 'GET') {
     const ref = (url.searchParams.get('ref') || '').trim().toUpperCase();
     const email = cleanEmail(url.searchParams.get('email'));
     if (!ref || !emailOk(email)) return err('Order reference and email are required.');
@@ -133,7 +133,7 @@ async function handleOrders(env, req, seg, url) {
     if (!row) return err('No order matches that reference and email.', 404);
     return json({ order: mapOrder(row) });
   }
-  if (seg[1] === undefined && req.method === 'POST') {
+  if (seg[2] === undefined && req.method === 'POST') {
     const b = await readJson(req);
     const email = cleanEmail(b.email);
     const items = Array.isArray(b.items) ? b.items.filter(i => i && i.id) : [];
@@ -163,7 +163,7 @@ async function handleOrders(env, req, seg, url) {
 }
 
 async function handleWishlist(env, req, seg) {
-  if (seg[1] === 'sync' && req.method === 'POST') {
+  if (seg[2] === 'sync' && req.method === 'POST') {
     const b = await readJson(req);
     const acc = await accountFromToken(env, req);
     const ownerKey = acc ? ('acct:' + acc.id) : String(b.ownerKey || 'guest');
@@ -223,7 +223,7 @@ async function handleSearches(env, req, url) {
 }
 
 async function handleAdmin(env, req, seg) {
-  if (seg[1] !== 'order' || req.method !== 'POST') return err('Unknown admin route.', 404);
+  if (seg[2] !== 'order' || req.method !== 'POST') return err('Unknown admin route.', 404);
   const b = await readJson(req);
   const adminKey = env.ADMIN_KEY || '';
   if (!adminKey || String(b.adminKey || '') !== adminKey) return err('Forbidden.', 403);
