@@ -3,7 +3,7 @@
 # Runs both sources every 6 hours. Artemest failures (rate-limit) keep last-good rows.
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CRON_LINE="0 */6 * * * cd $ROOT && python3 feeds/sync_feeds.py --limit 300 >> feeds/sync.log 2>&1"
+CRON_LINE="0 */6 * * * cd $ROOT && python3 feeds/sync_feeds.py --limit 900 >> feeds/sync.log 2>&1"
 if crontab -l 2>/dev/null | grep -q "zeniohome.*sync_feeds"; then
   echo "Schedule already installed:"
   crontab -l | grep sync_feeds
