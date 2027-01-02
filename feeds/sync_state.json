@@ -1,12 +1,12 @@
 {
-  "lastSync": "2027-01-02T03:52:19.165817+00:00",
+  "lastSync": "2027-01-02T12:45:38.167606+00:00",
   "sources": [
     "1stdibs",
     "artemest"
   ],
   "counts": {
     "feed-artemest": 0,
-    "feed-1stdibs": 444,
+    "feed-1stdibs": 445,
     "direct-producer": 18
   }
 }
